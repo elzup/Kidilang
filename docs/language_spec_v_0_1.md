@@ -229,3 +229,16 @@ active<TAB>true
 - AST設計
 - 実装言語の選択（TS / Rust / Go）
 
+
+---
+
+```mermaid
+flowchart TD
+
+A[Source Code<br/>.kd ファイル] --> B[Lexer<br/>字句解析<br/>TAB で2列を抽出]
+B --> C[Parser<br/>構文解析<br/>Block 単位の AST 生成]
+C --> D[Resolver<br/>Alias 展開<br/>参照チェック]
+D --> E[Type Checker<br/>n/s/b の型検査<br/>関数型の整合性]
+E --> F[Evaluator / Runtime<br/>関数実行・パターン評価]
+F --> G[Output / Result]
+```

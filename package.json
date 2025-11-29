@@ -1,0 +1,24 @@
+{
+  "name": "kidilang",
+  "version": "0.1.0",
+  "description": "A 2-column table-based programming language",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest",
+    "dev": "ts-node src/index.ts"
+  },
+  "keywords": [
+    "language",
+    "interpreter"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.14"
+  }
+}
