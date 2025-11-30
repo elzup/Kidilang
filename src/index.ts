@@ -1,4 +1,6 @@
 export { Lexer } from './lexer.js'
 export { Token, TokenType, createToken } from './token.js'
 export { Parser } from './parser.js'
+export { Interpreter, Value } from './interpreter.js'
+export { Formatter, ValidationResult, ValidationError } from './formatter.js'
 export * from './ast.js'
