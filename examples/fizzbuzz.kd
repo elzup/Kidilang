@@ -1,0 +1,6 @@
+# fizzbuzz function
+.f fizzbuzz n -> s
+n % 3 == 0	"fizz"
+ n % 5 == 0	"buzz"
+&&	f+b
+_	x
