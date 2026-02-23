@@ -150,6 +150,15 @@ active\ttrue
     expect(tokens[1]).toMatchObject({ type: 'OR', value: '||' })
   })
 
+  it('should tokenize spread operator', () => {
+    const source = `[x, ...xs]`
+    const lexer = new Lexer(source)
+    const tokens = lexer.tokenize()
+
+    const types = tokens.map((t) => t.type)
+    expect(types).toEqual(['LBRACKET', 'IDENTIFIER', 'COMMA', 'SPREAD', 'IDENTIFIER', 'RBRACKET', 'EOF'])
+  })
+
   it('should track line and column numbers', () => {
     const source = `a\tb
 c\td`

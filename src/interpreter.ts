@@ -128,12 +128,27 @@ export class Interpreter {
         bindings.set(pattern.name, value)
         return true
 
-      case 'ArrayExpr':
+      case 'ArrayExpr': {
         if (!Array.isArray(value)) return false
+        const hasSpread = pattern.elements.some((e) => e.type === 'SpreadElement')
+        if (hasSpread) {
+          const spreadIndex = pattern.elements.findIndex((e) => e.type === 'SpreadElement')
+          const beforeSpread = pattern.elements.slice(0, spreadIndex)
+          const spreadElem = pattern.elements[spreadIndex]!
+          if (value.length < beforeSpread.length) return false
+          for (let i = 0; i < beforeSpread.length; i++) {
+            if (!this.matchSinglePattern(beforeSpread[i]!, value[i]!, bindings)) return false
+          }
+          if (spreadElem.type === 'SpreadElement') {
+            bindings.set(spreadElem.name, value.slice(beforeSpread.length))
+          }
+          return true
+        }
         if (pattern.elements.length !== value.length) return false
         return pattern.elements.every((elem, i) =>
           this.matchSinglePattern(elem, value[i]!, bindings)
         )
+      }
 
       case 'TupleExpr':
         if (!Array.isArray(value)) return false
@@ -249,6 +264,9 @@ export class Interpreter {
 
       case 'TupleExpr':
         return expr.elements.map((elem) => this.evalExpr(elem, env))
+
+      case 'SpreadElement':
+        throw new Error('SpreadElement can only be used in patterns')
     }
   }
 
@@ -292,6 +310,48 @@ export class Interpreter {
           throw new Error('toString requires one argument')
         }
         return String(args[0])
+      }
+      case 'head': {
+        if (args.length !== 1 || !Array.isArray(args[0])) {
+          throw new Error('head requires one list argument')
+        }
+        if (args[0].length === 0) {
+          throw new Error('head of empty list')
+        }
+        return args[0][0]!
+      }
+      case 'tail': {
+        if (args.length !== 1 || !Array.isArray(args[0])) {
+          throw new Error('tail requires one list argument')
+        }
+        if (args[0].length === 0) {
+          throw new Error('tail of empty list')
+        }
+        return args[0].slice(1)
+      }
+      case 'cons': {
+        if (args.length !== 2 || !Array.isArray(args[1])) {
+          throw new Error('cons requires a value and a list')
+        }
+        return [args[0]!, ...args[1]]
+      }
+      case 'length': {
+        if (args.length !== 1 || !Array.isArray(args[0])) {
+          throw new Error('length requires one list argument')
+        }
+        return args[0].length
+      }
+      case 'concat': {
+        if (args.length !== 2 || !Array.isArray(args[0]) || !Array.isArray(args[1])) {
+          throw new Error('concat requires two list arguments')
+        }
+        return [...args[0], ...args[1]]
+      }
+      case 'isEmpty': {
+        if (args.length !== 1 || !Array.isArray(args[0])) {
+          throw new Error('isEmpty requires one list argument')
+        }
+        return args[0].length === 0
       }
       default:
         return undefined

@@ -446,9 +446,9 @@ export class Parser {
       const elements: Expression[] = []
 
       if (!this.check('RBRACKET')) {
-        elements.push(this.parseExpression())
+        elements.push(this.parseArrayElement())
         while (this.match('COMMA')) {
-          elements.push(this.parseExpression())
+          elements.push(this.parseArrayElement())
         }
       }
 
@@ -457,5 +457,14 @@ export class Parser {
     }
 
     throw new Error(`Unexpected token: ${this.peek().type} at line ${this.peek().line}`)
+  }
+
+  private parseArrayElement(): Expression {
+    if (this.check('SPREAD')) {
+      this.advance() // consume ...
+      const name = this.expect('IDENTIFIER', 'Expected identifier after ...').value
+      return { type: 'SpreadElement', name }
+    }
+    return this.parseExpression()
   }
 }

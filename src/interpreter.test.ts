@@ -294,6 +294,40 @@ n\ttoString(n)
     expect(interpreter.call('numToStr', [42])).toBe('42')
   })
 
+  it('should use list built-ins', () => {
+    const interpreter = run(`.f hd n -> n
+xs\thead(xs)
+.
+
+.f tl n -> n
+xs\ttail(xs)
+.
+
+.f prepend n n -> n
+x xs\tcons(x, xs)
+.
+
+.f len n -> n
+xs\tlength(xs)
+.
+`)
+    expect(interpreter.call('hd', [[1, 2, 3]])).toBe(1)
+    expect(interpreter.call('tl', [[1, 2, 3]])).toEqual([2, 3])
+    expect(interpreter.call('prepend', [0, [1, 2]])).toEqual([0, 1, 2])
+    expect(interpreter.call('len', [[1, 2, 3]])).toBe(3)
+  })
+
+  it('should pattern match with spread in arrays', () => {
+    const interpreter = run(`.f sum n -> n
+[]\t0
+[x, ...xs]\tx + sum(xs)
+.
+`)
+    expect(interpreter.call('sum', [[1, 2, 3]])).toBe(6)
+    expect(interpreter.call('sum', [[]])).toBe(0)
+    expect(interpreter.call('sum', [[10]])).toBe(10)
+  })
+
   it('should handle a complete program', () => {
     const interpreter = run(`# constants
 PI\t3.14

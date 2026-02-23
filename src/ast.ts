@@ -62,6 +62,7 @@ export type Expression =
   | CallExpr
   | ArrayExpr
   | TupleExpr
+  | SpreadElement
 
 export interface NumberLiteral {
   type: 'NumberLiteral'
@@ -110,4 +111,9 @@ export interface ArrayExpr {
 export interface TupleExpr {
   type: 'TupleExpr'
   elements: Expression[]
+}
+
+export interface SpreadElement {
+  type: 'SpreadElement'
+  name: string
 }

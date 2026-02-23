@@ -178,6 +178,14 @@ export class Lexer {
         continue
       }
 
+      if (char === '.' && this.peek(1) === '.' && this.peek(2) === '.') {
+        tokens.push(createToken('SPREAD', '...', this.line, this.column))
+        this.advance()
+        this.advance()
+        this.advance()
+        continue
+      }
+
       if (char === '.') {
         tokens.push(this.readDotKeyword())
         continue

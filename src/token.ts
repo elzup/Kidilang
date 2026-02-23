@@ -26,6 +26,7 @@ export type TokenType =
   | 'OR'
   | 'NOT'
   | 'PIPE'
+  | 'SPREAD'
   | 'NUMBER'
   | 'STRING'
   | 'BOOL'
