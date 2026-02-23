@@ -239,6 +239,61 @@ n\t"negative"
     expect(interpreter.call('classify', [-1])).toBe('negative')
   })
 
+  it('should concatenate strings with +', () => {
+    const interpreter = run(`.f greet s s -> s
+a b\ta + b
+.
+`)
+    expect(interpreter.call('greet', ['hello', ' world'])).toBe('hello world')
+  })
+
+  it('should use strlen built-in', () => {
+    const interpreter = run(`.f len s -> n
+s\tstrlen(s)
+.
+`)
+    expect(interpreter.call('len', ['hello'])).toBe(5)
+    expect(interpreter.call('len', [''])).toBe(0)
+  })
+
+  it('should use charAt built-in', () => {
+    const interpreter = run(`.f at s n -> s
+s i\tcharAt(s, i)
+.
+`)
+    expect(interpreter.call('at', ['hello', 0])).toBe('h')
+    expect(interpreter.call('at', ['hello', 4])).toBe('o')
+  })
+
+  it('should use substr built-in', () => {
+    const interpreter = run(`.f mid s n n -> s
+s a b\tsubstr(s, a, b)
+.
+`)
+    expect(interpreter.call('mid', ['hello', 1, 3])).toBe('ell')
+  })
+
+  it('should use charCode and fromCharCode built-ins', () => {
+    const interpreter = run(`.f code s -> n
+s\tcharCode(s)
+.
+
+.f chr n -> s
+n\tfromCharCode(n)
+.
+`)
+    expect(interpreter.call('code', ['A'])).toBe(65)
+    expect(interpreter.call('chr', [65])).toBe('A')
+  })
+
+  it('should use toString built-in', () => {
+    const interpreter = run(`.f numToStr n -> s
+n\ttoString(n)
+.
+`)
+    expect(interpreter.call('numToStr', [42])).toBe('42')
+  })
+
   it('should handle a complete program', () => {
     const interpreter = run(`# constants
 PI\t3.14

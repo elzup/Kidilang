@@ -59,6 +59,12 @@ export class Interpreter {
   }
 
   call(name: string, args: Value[]): Value {
+    // Check built-in functions first
+    const builtin = this.callBuiltin(name, args)
+    if (builtin !== undefined) {
+      return builtin
+    }
+
     const fn = this.functions.get(name)
     if (!fn) {
       throw new Error(`Unknown function: ${name}`)
@@ -175,6 +181,13 @@ export class Interpreter {
 
         switch (expr.operator) {
           case '+':
+            if (typeof left === 'string' && typeof right === 'string') {
+              return left + right
+            }
+            if (typeof left !== 'number' || typeof right !== 'number') {
+              throw new Error('+ requires two numbers or two strings')
+            }
+            return left + right
           case '-':
           case '*':
           case '/':
@@ -182,8 +195,6 @@ export class Interpreter {
               throw new Error('Arithmetic operations require numbers')
             }
             switch (expr.operator) {
-              case '+':
-                return left + right
               case '-':
                 return left - right
               case '*':
@@ -238,6 +249,52 @@ export class Interpreter {
 
       case 'TupleExpr':
         return expr.elements.map((elem) => this.evalExpr(elem, env))
+    }
+  }
+
+  private callBuiltin(name: string, args: Value[]): Value | undefined {
+    switch (name) {
+      case 'strlen': {
+        if (args.length !== 1 || typeof args[0] !== 'string') {
+          throw new Error('strlen requires one string argument')
+        }
+        return args[0].length
+      }
+      case 'charAt': {
+        if (args.length !== 2 || typeof args[0] !== 'string' || typeof args[1] !== 'number') {
+          throw new Error('charAt requires a string and a number')
+        }
+        return args[0][args[1]] ?? ''
+      }
+      case 'substr': {
+        if (args.length < 2 || typeof args[0] !== 'string' || typeof args[1] !== 'number') {
+          throw new Error('substr requires a string, start index, and optional length')
+        }
+        const str = args[0]
+        const start = args[1]
+        const len = typeof args[2] === 'number' ? args[2] : undefined
+        return len !== undefined ? str.substring(start, start + len) : str.substring(start)
+      }
+      case 'charCode': {
+        if (args.length !== 1 || typeof args[0] !== 'string') {
+          throw new Error('charCode requires one string argument')
+        }
+        return args[0].charCodeAt(0)
+      }
+      case 'fromCharCode': {
+        if (args.length !== 1 || typeof args[0] !== 'number') {
+          throw new Error('fromCharCode requires one number argument')
+        }
+        return String.fromCharCode(args[0])
+      }
+      case 'toString': {
+        if (args.length !== 1) {
+          throw new Error('toString requires one argument')
+        }
+        return String(args[0])
+      }
+      default:
+        return undefined
     }
   }
 
