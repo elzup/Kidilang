@@ -244,6 +244,72 @@ export class Lexer {
         continue
       }
 
+      if (char === '=' && this.peek(1) === '=') {
+        tokens.push(createToken('EQ', '==', this.line, this.column))
+        this.advance()
+        this.advance()
+        continue
+      }
+
+      if (char === '!' && this.peek(1) === '=') {
+        tokens.push(createToken('NEQ', '!=', this.line, this.column))
+        this.advance()
+        this.advance()
+        continue
+      }
+
+      if (char === '!') {
+        tokens.push(createToken('NOT', '!', this.line, this.column))
+        this.advance()
+        continue
+      }
+
+      if (char === '&' && this.peek(1) === '&') {
+        tokens.push(createToken('AND', '&&', this.line, this.column))
+        this.advance()
+        this.advance()
+        continue
+      }
+
+      if (char === '|' && this.peek(1) === '|') {
+        tokens.push(createToken('OR', '||', this.line, this.column))
+        this.advance()
+        this.advance()
+        continue
+      }
+
+      if (char === '|') {
+        tokens.push(createToken('PIPE', '|', this.line, this.column))
+        this.advance()
+        continue
+      }
+
+      if (char === '<' && this.peek(1) === '=') {
+        tokens.push(createToken('LTE', '<=', this.line, this.column))
+        this.advance()
+        this.advance()
+        continue
+      }
+
+      if (char === '>' && this.peek(1) === '=') {
+        tokens.push(createToken('GTE', '>=', this.line, this.column))
+        this.advance()
+        this.advance()
+        continue
+      }
+
+      if (char === '<') {
+        tokens.push(createToken('LT', '<', this.line, this.column))
+        this.advance()
+        continue
+      }
+
+      if (char === '>') {
+        tokens.push(createToken('GT', '>', this.line, this.column))
+        this.advance()
+        continue
+      }
+
       if (char === '"' || char === "'") {
         tokens.push(this.readString())
         continue

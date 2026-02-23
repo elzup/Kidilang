@@ -142,10 +142,17 @@ export class Parser {
       return null
     }
 
-    // Parse left side (pattern) until TAB
+    // Parse left side (pattern) until PIPE or TAB
     const pattern: Expression[] = []
-    while (!this.check('TAB') && !this.check('NEWLINE') && !this.check('EOF')) {
+    while (!this.check('TAB') && !this.check('PIPE') && !this.check('NEWLINE') && !this.check('EOF')) {
       pattern.push(this.parseExpression())
+    }
+
+    // Parse optional guard condition
+    let guard: Expression | undefined
+    if (this.check('PIPE')) {
+      this.advance() // consume |
+      guard = this.parseExpression()
     }
 
     this.expect('TAB', 'Expected TAB separator')
@@ -156,6 +163,7 @@ export class Parser {
     return {
       type: 'PatternCase',
       pattern,
+      guard,
       body,
     }
   }
@@ -248,7 +256,65 @@ export class Parser {
   }
 
   private parseExpression(): Expression {
-    return this.parseAdditive()
+    return this.parseLogicalOr()
+  }
+
+  private parseLogicalOr(): Expression {
+    let left = this.parseLogicalAnd()
+
+    while (this.check('OR')) {
+      const operator = this.advance().value as '||'
+      const right = this.parseLogicalAnd()
+      left = {
+        type: 'BinaryExpr',
+        operator,
+        left,
+        right,
+      }
+    }
+
+    return left
+  }
+
+  private parseLogicalAnd(): Expression {
+    let left = this.parseComparison()
+
+    while (this.check('AND')) {
+      const operator = this.advance().value as '&&'
+      const right = this.parseComparison()
+      left = {
+        type: 'BinaryExpr',
+        operator,
+        left,
+        right,
+      }
+    }
+
+    return left
+  }
+
+  private parseComparison(): Expression {
+    let left = this.parseAdditive()
+
+    while (
+      this.check('EQ') ||
+      this.check('NEQ') ||
+      this.check('LT') ||
+      this.check('GT') ||
+      this.check('LTE') ||
+      this.check('GTE')
+    ) {
+      const operator = this.advance().value as '==' | '!=' | '<' | '>' | '<=' | '>='
+      const right = this.parseAdditive()
+      left = {
+        type: 'BinaryExpr',
+        operator,
+        left,
+        right,
+      }
+    }
+
+    return left
   }
 
   private parseAdditive(): Expression {
@@ -286,6 +352,15 @@ export class Parser {
   }
 
   private parseUnary(): Expression {
+    if (this.check('NOT')) {
+      this.advance()
+      const operand = this.parseUnary()
+      return {
+        type: 'UnaryExpr',
+        operator: '!',
+        operand,
+      }
+    }
     if (this.check('MINUS')) {
       this.advance()
       const expr = this.parseUnary()

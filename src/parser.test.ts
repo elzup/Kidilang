@@ -152,6 +152,123 @@ n\tfib(n-1)
     }
   })
 
+  it('should parse comparison expressions', () => {
+    const source = `.f isPositive n -> b
+n\tn > 0
+.
+`
+    const lexer = new Lexer(source)
+    const parser = new Parser(lexer.tokenize())
+    const ast = parser.parse()
+
+    const fn = ast.body[0]
+    if (fn?.type === 'FunctionDef') {
+      const body = fn.cases[0]?.body
+      expect(body?.type).toBe('BinaryExpr')
+      if (body?.type === 'BinaryExpr') {
+        expect(body.operator).toBe('>')
+        expect(body.left).toEqual({ type: 'Identifier', name: 'n' })
+        expect(body.right).toEqual({ type: 'NumberLiteral', value: 0 })
+      }
+    }
+  })
+
+  it('should give arithmetic higher precedence than comparison', () => {
+    const source = `.f test n n -> b
+a b\ta + 1 == b * 2
+.
+`
+    const lexer = new Lexer(source)
+    const parser = new Parser(lexer.tokenize())
+    const ast = parser.parse()
+
+    const fn = ast.body[0]
+    if (fn?.type === 'FunctionDef') {
+      const body = fn.cases[0]?.body
+      expect(body?.type).toBe('BinaryExpr')
+      if (body?.type === 'BinaryExpr') {
+        expect(body.operator).toBe('==')
+        expect(body.left.type).toBe('BinaryExpr')
+        if (body.left.type === 'BinaryExpr') {
+          expect(body.left.operator).toBe('+')
+        }
+        expect(body.right.type).toBe('BinaryExpr')
+        if (body.right.type === 'BinaryExpr') {
+          expect(body.right.operator).toBe('*')
+        }
+      }
+    }
+  })
+
+  it('should parse logical expressions with correct precedence', () => {
+    const source = `.f test n -> b
+n\tn > 0 && n < 10 || n == 99
+.
+`
+    const lexer = new Lexer(source)
+    const parser = new Parser(lexer.tokenize())
+    const ast = parser.parse()
+
+    const fn = ast.body[0]
+    if (fn?.type === 'FunctionDef') {
+      const body = fn.cases[0]?.body
+      // || is top-level (lowest precedence)
+      expect(body?.type).toBe('BinaryExpr')
+      if (body?.type === 'BinaryExpr') {
+        expect(body.operator).toBe('||')
+        // left side should be && expression
+        expect(body.left.type).toBe('BinaryExpr')
+        if (body.left.type === 'BinaryExpr') {
+          expect(body.left.operator).toBe('&&')
+        }
+      }
+    }
+  })
+
+  it('should parse not expression', () => {
+    const source = `.f test b -> b
+x\t!x
+.
+`
+    const lexer = new Lexer(source)
+    const parser = new Parser(lexer.tokenize())
+    const ast = parser.parse()
+
+    const fn = ast.body[0]
+    if (fn?.type === 'FunctionDef') {
+      const body = fn.cases[0]?.body
+      expect(body?.type).toBe('UnaryExpr')
+      if (body?.type === 'UnaryExpr') {
+        expect(body.operator).toBe('!')
+        expect(body.operand).toEqual({ type: 'Identifier', name: 'x' })
+      }
+    }
+  })
+
+  it('should parse guard conditions', () => {
+    const source = `.f abs n -> n
+n | n >= 0\tn
+n\t0 - n
+.
+`
+    const lexer = new Lexer(source)
+    const parser = new Parser(lexer.tokenize())
+    const ast = parser.parse()
+
+    const fn = ast.body[0]
+    if (fn?.type === 'FunctionDef') {
+      expect(fn.cases).toHaveLength(2)
+      // First case has guard
+      const case0 = fn.cases[0]!
+      expect(case0.guard).toBeDefined()
+      if (case0.guard?.type === 'BinaryExpr') {
+        expect(case0.guard.operator).toBe('>=')
+      }
+      // Second case has no guard
+      expect(fn.cases[1]!.guard).toBeUndefined()
+    }
+  })
+
   it('should parse a complete program', () => {
     const source = `# constants
 PI\t3.14

@@ -24,6 +24,7 @@ export interface FunctionDef {
 export interface PatternCase {
   type: 'PatternCase'
   pattern: Expression[] // left column (patterns)
+  guard?: Expression // optional guard condition (after |)
   body: Expression // right column (expression)
 }
 
@@ -57,6 +58,7 @@ export type Expression =
   | BoolLiteral
   | Identifier
   | BinaryExpr
+  | UnaryExpr
   | CallExpr
   | ArrayExpr
   | TupleExpr
@@ -83,9 +85,15 @@ export interface Identifier {
 
 export interface BinaryExpr {
   type: 'BinaryExpr'
-  operator: '+' | '-' | '*' | '/'
+  operator: '+' | '-' | '*' | '/' | '==' | '!=' | '<' | '>' | '<=' | '>=' | '&&' | '||'
   left: Expression
   right: Expression
+}
+
+export interface UnaryExpr {
+  type: 'UnaryExpr'
+  operator: '!'
+  operand: Expression
 }
 
 export interface CallExpr {

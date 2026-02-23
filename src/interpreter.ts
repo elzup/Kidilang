@@ -68,6 +68,11 @@ export class Interpreter {
     for (const patternCase of fn.cases) {
       const bindings = this.matchPattern(patternCase, args)
       if (bindings !== null) {
+        // Check guard condition if present
+        if (patternCase.guard) {
+          const guardResult = this.evalExpr(patternCase.guard, bindings)
+          if (!guardResult) continue
+        }
         return this.evalExpr(patternCase.body, bindings)
       }
     }
@@ -168,19 +173,58 @@ export class Interpreter {
         const left = this.evalExpr(expr.left, env)
         const right = this.evalExpr(expr.right, env)
 
-        if (typeof left !== 'number' || typeof right !== 'number') {
-          throw new Error('Binary operations require numbers')
-        }
-
         switch (expr.operator) {
           case '+':
-            return left + right
           case '-':
-            return left - right
           case '*':
-            return left * right
           case '/':
-            return left / right
+            if (typeof left !== 'number' || typeof right !== 'number') {
+              throw new Error('Arithmetic operations require numbers')
+            }
+            switch (expr.operator) {
+              case '+':
+                return left + right
+              case '-':
+                return left - right
+              case '*':
+                return left * right
+              case '/':
+                return left / right
+            }
+            break
+          case '==':
+            return left === right
+          case '!=':
+            return left !== right
+          case '<':
+          case '>':
+          case '<=':
+          case '>=':
+            if (typeof left !== 'number' || typeof right !== 'number') {
+              throw new Error('Ordering operations require numbers')
+            }
+            switch (expr.operator) {
+              case '<':
+                return left < right
+              case '>':
+                return left > right
+              case '<=':
+                return left <= right
+              case '>=':
+                return left >= right
+            }
+          case '&&':
+            return !!left && !!right
+          case '||':
+            return !!left || !!right
+        }
+      }
+
+      case 'UnaryExpr': {
+        const operand = this.evalExpr(expr.operand, env)
+        switch (expr.operator) {
+          case '!':
+            return !operand
         }
       }
 

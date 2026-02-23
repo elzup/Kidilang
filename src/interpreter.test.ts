@@ -108,6 +108,137 @@ x\tdouble(double(x))
     expect(interpreter.call('quadruple', [5])).toBe(20)
   })
 
+  it('should evaluate numeric comparisons', () => {
+    const interpreter = run(`.f gt n n -> b
+a b\ta > b
+.
+
+.f gte n n -> b
+a b\ta >= b
+.
+
+.f lt n n -> b
+a b\ta < b
+.
+
+.f lte n n -> b
+a b\ta <= b
+.
+
+.f eq n n -> b
+a b\ta == b
+.
+
+.f neq n n -> b
+a b\ta != b
+.
+`)
+    expect(interpreter.call('gt', [3, 2])).toBe(true)
+    expect(interpreter.call('gt', [2, 3])).toBe(false)
+    expect(interpreter.call('gt', [2, 2])).toBe(false)
+
+    expect(interpreter.call('gte', [3, 2])).toBe(true)
+    expect(interpreter.call('gte', [2, 2])).toBe(true)
+    expect(interpreter.call('gte', [1, 2])).toBe(false)
+
+    expect(interpreter.call('lt', [1, 2])).toBe(true)
+    expect(interpreter.call('lt', [2, 1])).toBe(false)
+
+    expect(interpreter.call('lte', [1, 2])).toBe(true)
+    expect(interpreter.call('lte', [2, 2])).toBe(true)
+
+    expect(interpreter.call('eq', [5, 5])).toBe(true)
+    expect(interpreter.call('eq', [5, 6])).toBe(false)
+
+    expect(interpreter.call('neq', [5, 6])).toBe(true)
+    expect(interpreter.call('neq', [5, 5])).toBe(false)
+  })
+
+  it('should evaluate string equality', () => {
+    const interpreter = run(`.f streq s s -> b
+a b\ta == b
+.
+`)
+    expect(interpreter.call('streq', ['hello', 'hello'])).toBe(true)
+    expect(interpreter.call('streq', ['hello', 'world'])).toBe(false)
+  })
+
+  it('should evaluate comparison with arithmetic', () => {
+    const interpreter = run(`.f check n -> b
+n\tn * 2 > 10
+.
+`)
+    expect(interpreter.call('check', [6])).toBe(true)
+    expect(interpreter.call('check', [5])).toBe(false)
+    expect(interpreter.call('check', [4])).toBe(false)
+  })
+
+  it('should evaluate logical and', () => {
+    const interpreter = run(`.f both b b -> b
+a b\ta && b
+.
+`)
+    expect(interpreter.call('both', [true, true])).toBe(true)
+    expect(interpreter.call('both', [true, false])).toBe(false)
+    expect(interpreter.call('both', [false, true])).toBe(false)
+    expect(interpreter.call('both', [false, false])).toBe(false)
+  })
+
+  it('should evaluate logical or', () => {
+    const interpreter = run(`.f either b b -> b
+a b\ta || b
+.
+`)
+    expect(interpreter.call('either', [true, true])).toBe(true)
+    expect(interpreter.call('either', [true, false])).toBe(true)
+    expect(interpreter.call('either', [false, true])).toBe(true)
+    expect(interpreter.call('either', [false, false])).toBe(false)
+  })
+
+  it('should evaluate logical not', () => {
+    const interpreter = run(`.f negate b -> b
+x\t!x
+.
+`)
+    expect(interpreter.call('negate', [true])).toBe(false)
+    expect(interpreter.call('negate', [false])).toBe(true)
+  })
+
+  it('should evaluate combined logical and comparison', () => {
+    const interpreter = run(`.f inRange n -> b
+n\tn >= 1 && n <= 10
+.
+`)
+    expect(interpreter.call('inRange', [5])).toBe(true)
+    expect(interpreter.call('inRange', [1])).toBe(true)
+    expect(interpreter.call('inRange', [10])).toBe(true)
+    expect(interpreter.call('inRange', [0])).toBe(false)
+    expect(interpreter.call('inRange', [11])).toBe(false)
+  })
+
+  it('should evaluate guard conditions', () => {
+    const interpreter = run(`.f abs n -> n
+n | n >= 0\tn
+n\t0 - n
+.
+`)
+    expect(interpreter.call('abs', [5])).toBe(5)
+    expect(interpreter.call('abs', [0])).toBe(0)
+    expect(interpreter.call('abs', [-3])).toBe(3)
+  })
+
+  it('should evaluate multiple guards', () => {
+    const interpreter = run(`.f classify n -> s
+n | n > 0\t"positive"
+n | n == 0\t"zero"
+n\t"negative"
+.
+`)
+    expect(interpreter.call('classify', [5])).toBe('positive')
+    expect(interpreter.call('classify', [0])).toBe('zero')
+    expect(interpreter.call('classify', [-1])).toBe('negative')
+  })
+
   it('should handle a complete program', () => {
     const interpreter = run(`# constants
 PI\t3.14
